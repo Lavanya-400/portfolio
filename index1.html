@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bright Portfolio</title>
+    <style>
+        /* ===== Body & Animated Gradient Background ===== */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            text-align: center;
+            background: linear-gradient(135deg, #ff6ec4, #7873f5, #42e695, #f9d423);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: #fff;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== Header ===== */
+        header {
+            padding: 40px 20px;
+        }
+        .profile {
+            width: 120px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+        }
+
+        /* ===== Sections & Cards ===== */
+        section {
+            background: linear-gradient(135deg, #ff9a9e, #fcb69f);
+            color: #333;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 25px;
+            max-width: 600px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        #internshipList div {
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding: 15px 0;
+            transition: background 0.3s, color 0.3s;
+        }
+        #internshipList div:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #000;
+        }
+        #internshipList div:last-child {
+            border-bottom: none;
+        }
+
+        /* ===== Form Inputs ===== */
+        input, button {
+            display: block;
+            margin: 10px auto;
+            padding: 12px;
+            width: 250px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* ===== Buttons ===== */
+        button {
+            background: #ff6a95;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255,106,149,0.5);
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #ff3d70;
+            box-shadow: 0 5px 25px rgba(255,61,112,0.7);
+        }
+
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: #fff;
+            padding: 12px 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.5);
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #764ba2;
+            box-shadow: 0 5px 25px rgba(118,75,162,0.7);
+        }
+
+        /* ===== Hide Sections Initially ===== */
+        #adminSection {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="profile.jpg" class="profile" alt="Profile Picture">
+    <h1 id="name">lavanya v</h1>
+    <p id="about">Frontend Developer | Intern</p>
+</header>
+
+<!-- Portfolio Section -->
+<section id="portfolioSection">
+    <h2>My Internships</h2>
+    <div id="internshipList"></div>
+    <button class="btn" onclick="showAdmin()">Add Internship</button>
+</section>
+
+<!-- Admin Section -->
+<section id="adminSection">
+    <h2>Add Internship Details</h2>
+    <form id="internForm">
+        <input type="text" id="company" placeholder="Company Name" required>
+        <input type="text" id="role" placeholder="Role" required>
+        <input type="date" id="date" required>
+        <button type="submit">Save Internship</button>
+    </form>
+    <button class="btn" onclick="showPortfolio()">Back to Portfolio</button>
+</section>
+
+<script>
+    // ===== Switch Sections =====
+    function showAdmin(){
+        document.getElementById("portfolioSection").style.display = "none";
+        document.getElementById("adminSection").style.display = "block";
+    }
+    function showPortfolio(){
+        document.getElementById("portfolioSection").style.display = "block";
+        document.getElementById("adminSection").style.display = "none";
+        displayInternships(); // Refresh portfolio view
+    }
+
+    // ===== Form Submission =====
+    const form = document.getElementById("internForm");
+
+    form.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        let company = document.getElementById("company").value.trim();
+        let role = document.getElementById("role").value.trim();
+        let date = document.getElementById("date").value;
+
+        let internships = JSON.parse(localStorage.getItem("internships")) || [];
+
+        // UNIQUE CHECK
+        let exists = internships.find(i => i.company.toLowerCase() === company.toLowerCase());
+        if(exists){
+            alert("Internship for this company already added!");
+            return;
+        }
+
+        internships.push({company, role, date});
+        localStorage.setItem("internships", JSON.stringify(internships));
+
+        alert("Saved Successfully!");
+        form.reset();
+    });
+
+    // ===== Display Data =====
+    function displayInternships(){
+        const list = document.getElementById("internshipList");
+        list.innerHTML = ""; // Clear old content
+        let internships = JSON.parse(localStorage.getItem("internships")) || [];
+        internships.forEach(i => {
+            let div = document.createElement("div");
+            div.innerHTML = `<h3>${i.company}</h3><p>${i.role}</p><small>${i.date}</small>`;
+            list.appendChild(div);
+        });
+    }
+
+    // Initial display
+    displayInternships();
+</script>
+
+</body>
+</html>
